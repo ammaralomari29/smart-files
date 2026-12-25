@@ -259,6 +259,30 @@ function sendMessage(){
   addMsg('user', q);
   
   if(!state.text){ addMsg('ai', 'الرجاء رفع ملف أولاً.'); return; }
+
+  // الميزة الجديدة: إذا طلبت شرح أو تلخيص
+  if(q.includes('اشرح') || q.includes('شرح') || q.includes('لخص') || q.includes('ملخص') || q.includes('explain') || q.includes('summarize')) {
+      const summaryText = document.getElementById('summaryContent').innerText;
+      if(summaryText && !summaryText.includes('قم برفع ملف')) {
+          addMsg('ai', 'بالتأكيد! إليك شرح وملخص ما استخرجته من الملف:\n\n' + summaryText.replace('ملخص الملف\n', '').trim());
+          return;
+      }
+  }
+  
+  // إذا كان سؤالاً عادياً، يبحث في الملف
+  const qWords = q.toLowerCase().split(/\s+/).filter(w=>w.length>2);
+  const sents = state.text.replace(/\s+/g,' ').split(/(?<=[.!?؟۔])\s+/);
+  let best = ''; let max = 0;
+  sents.forEach(s => {
+    let score = 0; qWords.forEach(w => { if(s.toLowerCase().includes(w)) score++; });
+    if(score > max){ max = score; best = s; }
+  });
+  
+  if(best) addMsg('ai', 'الإجابة من الملف:\n' + best);
+  else addMsg('ai', 'لم أجد تطابقاً حرفياً لهذه الكلمات في الملف. جرب كتابة كلمة إنجليزية موجودة في الملف، أو اضغط على تبويب "الملخص".');
+}
+  
+  if(!state.text){ addMsg('ai', 'الرجاء رفع ملف أولاً.'); return; }
   
   const qWords = q.toLowerCase().split(/\s+/).filter(w=>w.length>2);
   const sents = state.text.replace(/\s+/g,' ').split(/(?<=[.!?؟۔])\s+/);
