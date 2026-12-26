@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>مستخرج الملفات الذكي - Pro</title>
+<title>مستخرج الملفات الذكي</title>
 <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.0.4/dist/tesseract.min.js"></script>
@@ -12,24 +12,21 @@
 :root{
   --bg:#0a0e1a;--bg2:#111827;--bg3:#1a2332;--bg4:#263449;
   --border:#25314a;--text:#e5e7eb;--text2:#94a3b8;
-  --primary:#6366f1;--primary2:#8b5cf6;--accent:#06b6d4;
-  --success:#10b981;--danger:#ef4444;
+  --primary:#6366f1;--accent:#06b6d4;
 }
 *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',Tahoma,sans-serif}
 body{background:var(--bg);color:var(--text);overflow:hidden;height:100vh;display:flex;font-size:14px}
 ::-webkit-scrollbar{width:6px}::-webkit-scrollbar-thumb{background:var(--bg4);border-radius:4px}
 
 /* الشريط الجانبي */
-.sidebar{width:280px;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column}
-.logo{padding:20px;font-size:18px;font-weight:700;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border)}
-.btn-new{margin:15px;padding:12px;background:var(--primary);color:#fff;border-radius:8px;text-align:center;cursor:pointer;font-weight:bold}
-.nav{padding:10px;flex:1;overflow-y:auto}
+.sidebar{width:280px;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;transition:width 0.3s}
+.sidebar.small{width:0;overflow:hidden}
 
 /* المنطقة الرئيسية */
-.header{height:60px;border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 20px;background:var(--bg2)}
+.main{flex:1;display:flex;flex-direction:column;min-width:0;position:relative}
+.header{height:60px;border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 15px;background:var(--bg2);justify-content:space-between}
 .file-name{font-size:15px;font-weight:600;color:var(--text)}
-.actions button{background:var(--bg3);border:none;color:#fff;padding:8px 14px;border-radius:6px;cursor:pointer;margin:0 5px}
-.actions button:hover{background:var(--bg4)}
+.actions button{background:var(--bg3);border:none;color:#fff;padding:8px 14px;border-radius:6px;margin:0 5px;cursor:pointer}
 
 /* المحادثة */
 .chat-box{flex:1;padding:20px;overflow-y:auto;display:flex;flex-direction:column;gap:15px}
@@ -41,12 +38,13 @@ body{background:var(--bg);color:var(--text);overflow:hidden;height:100vh;display
 .msg.user .bubble{background:var(--primary);color:#fff;border-bottom-right-radius:4px}
 
 /* صندوق الكتابة */
-.composer{padding:15px;background:var(--bg2);border-top:1px solid var(--border);display:flex;gap:8px;align-items:flex-end}
+.composer{padding:12px 15px;background:var(--bg2);border-top:1px solid var(--border);display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}
 .composer button{width:42px;height:42px;border-radius:8px;background:var(--bg3);color:#fff;border:none;cursor:pointer;font-size:18px}
-.composer textarea{flex:1;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:12px;color:#fff;resize:none;height:45px;max-height:120px;outline:none;font-size:15px}
+.composer textarea{flex:1;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:12px;color:#fff;resize:none;height:48px;max-height:120px;outline:none;font-size:15px}
 .composer button.send{background:var(--primary)}
 
 /* اللوحة اليمنى */
+.right-panel{width:280px;background:var(--bg2);border-left:1px solid var(--border);display:flex;flex-direction:column;overflow-y:auto}
 .panel-section{padding:15px;border-bottom:1px solid var(--border)}
 .panel-section h3{font-size:12px;color:var(--text2);margin-bottom:8px}
 .file-info{padding:12px;background:var(--bg3);border-radius:8px;font-size:13px;line-height:1.8}
@@ -55,13 +53,15 @@ body{background:var(--bg);color:var(--text);overflow:hidden;height:100vh;display
 .stat-box .num{font-size:20px;font-weight:bold;color:var(--accent)}
 .stat-box .lbl{font-size:11px;color:var(--text2)}
 
-/* تحميل */
-.loader{display:inline-block;width:14px;height:14px;border:2px solid var(--text2);border-top-color:#fff;border-radius:50%;animation:spin 0.8s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-
 /* الموبايل */
+@media(max-width:1100px){
+  .sidebar{width:240px}
+  .right-panel{width:240px}
+}
 @media(max-width:768px){
   .sidebar{display:none}
+  .main{flex:1}
+  .composer textarea{height:50px;font-size:16px}
   .msg{max-width:95%}
 }
 </style>
@@ -70,7 +70,7 @@ body{background:var(--bg);color:var(--text);overflow:hidden;height:100vh;display
 
 <div class="app">
   <!-- الشريط الجانبي -->
-  <aside class="sidebar">
+  <aside class="sidebar" id="sidebar">
     <div class="logo">🧠 مستخرج الملفات</div>
     <div class="btn-new" onclick="newChat()">+ محادثة جديدة</div>
     <div class="nav" id="convList"></div>
@@ -79,6 +79,7 @@ body{background:var(--bg);color:var(--text);overflow:hidden;height:100vh;display
   <!-- المنطقة الرئيسية -->
   <main class="main">
     <div class="header">
+      <button class="menu-btn" onclick="document.getElementById('sidebar').classList.toggle('small')">☰</button>
       <div class="file-name" id="fileName">لا يوجد ملف</div>
       <div class="actions">
         <button onclick="exportChat()">💾 تصدير</button>
@@ -86,7 +87,6 @@ body{background:var(--bg);color:var(--text);overflow:hidden;height:100vh;display
       </div>
     </div>
 
-    <!-- المحادثة -->
     <div class="chat-box" id="chatBox">
       <div class="msg ai">
         <div class="avatar">🤖</div>
@@ -94,7 +94,6 @@ body{background:var(--bg);color:var(--text);overflow:hidden;height:100vh;display
       </div>
     </div>
 
-    <!-- صندوق الكتابة -->
     <div class="composer">
       <button onclick="document.getElementById('fileInput').click()">📎</button>
       <textarea id="chatInput" placeholder="اكتب سؤالك هنا..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMessage()}"></textarea>
@@ -121,6 +120,7 @@ body{background:var(--bg);color:var(--text);overflow:hidden;height:100vh;display
 <input type="file" id="fileInput" style="display:none" accept=".pdf,.docx,.txt,.md,.csv,.json,.doc,image/*,audio/*" multiple>
 
 <script>
+// إعداد PDF.js
 pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
 
 const state = {
@@ -158,7 +158,6 @@ $('#fileInput').onchange = async (e) => {
     state.stats.files++;
   }
 
-  // استخراج النص
   let fullText = '';
   for(let file of files){
     const ext = file.name.split('.').pop().toLowerCase();
@@ -187,7 +186,6 @@ $('#fileInput').onchange = async (e) => {
 
   state.text = fullText.trim();
 
-  // تحديث الواجهة
   $('#fileName').textContent = files.length > 1 ? `${files.length} ملفات` : files[0].name;
   $('#statFiles').textContent = state.stats.files;
   $('#fileInfo').innerHTML = `<b>الاسم:</b> ${files[0].name}<br><b>الأحرف:</b> ${state.text.length}`;
